@@ -1,0 +1,41 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+      - id: check-merge-conflict
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.1.15
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.8.0
+    hooks:
+      - id: mypy
+        additional_dependencies:
+          - pydantic>=2.0
+          - types-PyYAML
+        args: [--strict]
+
+  - repo: https://github.com/RobertCraigie/pyright-python
+    rev: v1.1.350
+    hooks:
+      - id: pyright
+        additional_dependencies:
+          - pydantic>=2.0
+
+  - repo: local
+    hooks:
+      - id: marimo-export-md
+        name: Export marimo notebooks to markdown
+        entry: bash -c 'for nb in notebooks/*.py; do [ -f "$nb" ] && uv run marimo export md "$nb" -o "docs/notebooks/$(basename "$nb" .py).md" || true; done'
+        language: system
+        files: ^notebooks/.*\.py$
+        pass_filenames: false
